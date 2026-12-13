@@ -28,8 +28,36 @@ static plugin-compiler imports, a Go manifest reader builds
 `PluginDefinition` values from `plugin.json`, and a CI drift gate
 asserts the TypeScript manifest and the Go definition agree. Batch 1
 moved the "nft four" end to end (`reverse-proxy-waf`,
-`caching-proxy`, `netboot-pxe`, `mail-gateway`), one PR per plugin —
-they now live in this repo under `plugins/`.
+`caching-proxy`, `netboot-pxe`, `mail-gateway`), one PR per plugin.
+The capability program then added `provides`/`conflicts` capability
+metadata, the `dns-authority` plugin, and submission/DKIM/relay for
+`mail-gateway` (PR #1, merged 2026-12-13).
+
+## Catalog
+
+`catalog.json` is the generated index; this table mirrors the
+manifests in `plugins/*/plugin.json` (the validator regenerates
+`catalog.json` from them — if they disagree, the manifests win).
+
+| Plugin | Version | Provides | Dependencies |
+| ------ | ------- | -------- | ------------ |
+| `caching-proxy` | 1.0.0 | — | — |
+| `decknexus` | 0.1.0 | — | `directory-ldap`, `headscale` (monorepo plugins) |
+| `dns-authority` | 0.1.0 | `dns-authority` | — |
+| `mail-gateway` | 1.1.0 | `mail` | — |
+| `netboot-pxe` | 1.0.0 | — | — |
+| `reverse-proxy-waf` | 1.0.0 | — | — |
+
+Capability boundaries, so the catalog is not over-read: there is no
+`freeipa` or enterprise-mailbox plugin in this catalog yet (the
+enterprise tier is designed, its runtime is unverified, and
+`mail-gateway` stays the edge MX filter in front of it — it has no
+mailboxes), no lightweight Kerberos plugin (Kerberos is
+enterprise-tier only), and no VOIP plugin (dropped from the
+capability program). The `dns-authority` and `mail-gateway`
+changelogs record the monorepo-side wiring still required before
+those features are live on an appliance; live BIND/Kea and
+Postfix/Dovecot/Rspamd behaviour is unverified until then.
 
 ## Layout
 
@@ -50,14 +78,12 @@ plugins/
       ui/                    # console pages, ONLY if the plugin owns UI
       tests/                 # cross-cutting tests that move with the plugin
       CHANGELOG.md           # per-plugin changelog
-  packs/
-    <pack-id>.json           # starter packs
   templates/
     plugin-template/         # scaffold for a new plugin
-    scripts/new-plugin.sh    # `new-plugin.sh <id>` — scaffold a plugin
   scripts/
+    new-plugin.sh            # `new-plugin.sh <id>` — scaffold a plugin
     validate-catalog.mjs     # validate every plugin.json + regenerate catalog.json
-    check-sync.mjs           # (monorepo-side drift gate; lives in axonwall/axonwall)
+    validate-catalog.test.mjs # validator tests (node --test)
   docs/
     plugin-contract.md       # the interface a plugin must satisfy
   .github/workflows/

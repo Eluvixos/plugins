@@ -19,6 +19,14 @@ config.
 
 The plugin is disabled by default (`defaultEnabled: false`).
 
+> Status: the manifest and compiler are merged in this repo; the
+> monorepo-side wiring (the `dnsAuthority` DesiredState section,
+> Unbound forwarding to the side port, daemon TSIG generation and
+> seed/serial persistence, Kea `dhcp-ddns` enablement, console
+> surface) is recorded in `CHANGELOG.md` as still required before
+> this is live, and live BIND/Kea/AppArmor behaviour is unverified
+> until then.
+
 ## How it fits together
 
 - **Static zones** are regenerated from DesiredState (`dnsAuthority`
@@ -34,9 +42,10 @@ The plugin is disabled by default (`defaultEnabled: false`).
   enterprise identity realm later. The compiler refuses `.local`
   zones.
 - **Secondaries:** list secondary server IPs to allow AXFR (TSIG-keyed
-  when a key exists) and NOTIFY. In the enterprise tier the host BIND
-  stays as secondary of the identity zone, so internal DNS survives a
-  cluster outage.
+  when a key exists) and NOTIFY. In the designed enterprise tier the
+  host BIND is planned to stay as secondary of the identity zone, so
+  internal DNS survives a cluster outage; that tier is not shipped
+  or verified yet.
 - **Fail-closed DDNS:** without the daemon-persisted TSIG secret, no
   update policy is emitted and no Kea D2 config is produced. There is
   no default TSIG secret.
