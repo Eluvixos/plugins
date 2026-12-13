@@ -5,19 +5,20 @@ consumed by Axonwall. It is the contract Batch 0 extracted (monorepo PR
 [#263](https://github.com/axonwall/axonwall/pull/263), merged
 2026-12-07); Batch 1 moves plugins under it, one plugin per PR.
 
-Status: Batch 0. No plugin has moved yet — the manifests in the monorepo
-(`BUILTIN_PLUGINS` in TypeScript, `PluginDefinition` literals in Go)
-are still canonical, and the Go manifest reader is not wired into the
-compiled-in literals. The drift gate (`scripts/check-sync.mjs` in the
-monorepo, wired into build-iso.yml) asserts the TS manifest and the Go
-definition agree on id/version/packages/units/binaries; the plugin.json
-leg is a documented TODO for Batch 1, when the first plugin moves and
-the three copies must agree.
+Status: Batch 1 has moved the "nft four" (`reverse-proxy-waf`,
+`caching-proxy`, `netboot-pxe`, `mail-gateway`) into this repo, and
+the capability program (PR #1, merged 2026-12-13) added
+`provides`/`conflicts`, `dns-authority`, and the `mail-gateway`
+submission/DKIM/relay extension. The catalog now holds six plugins
+(see the README table). How far the monorepo has wired the Go
+manifest reader into its compiled-in literals, and the state of its
+drift gate (`scripts/check-sync.mjs`), are monorepo-side facts this
+repo cannot assert — check there before relying on either.
 
 ## 0. What a plugin is
 
-There is no plugin directory, no loader, no registry that reads external
-definitions at runtime — yet. A plugin is declarative data compiled in
+There is no loader and no registry that reads external definitions
+at runtime — yet. A plugin is declarative data compiled in
 twice (a TypeScript manifest and a Go definition) plus code, in up to
 six coupled pieces:
 
@@ -60,13 +61,13 @@ compiler and the console), so the reader accepts and ignores them.
 | `description` | string | no (default `''`) | Short human-readable description. |
 | `author` | string | no (default `Axonwall Community`) | |
 | `defaultEnabled` | boolean | no | Whether the plugin is enabled by default on a fresh appliance. |
-| `dependencies` | string[] | no (default `[]`) | Plugin ids this plugin depends on. Every entry must resolve to an id in this catalog or a monorepo core id (`core-firewall`, `core-nas`, `core-k3s`, `core-virt`, `core-vigilante`); anything else fails validation with the id named. |
-| `provides` | string[] | no (default `[]`) | Capability names this plugin provides (e.g. `directory`, `dns-authority`, `kerberos`, `mail`); each entry matches `^[a-z0-9-]+$` and entries are unique. Multiple plugins may provide the same capability — lightweight and enterprise tiers of one capability row. Declarative only: the DesiredState backend enum selects the active provider; `provides` makes that selection legible and validatable. |
+| `dependencies` | string[] | no (default `[]`) | Plugin ids this plugin depends on. Every entry must resolve to an id in this catalog, a monorepo core id (`core-firewall`, `core-nas`, `core-k3s`, `core-virt`, `core-vigilante`), or a known monorepo plugin id (`directory-ldap`, `headscale`); anything else fails validation with the id named. A capability consumer does not automatically depend on a provider plugin: `dns-authority` and `mail-gateway` declare `dependencies: []` — the active directory/DNS backend is selected monorepo-side (see below), not by a hard plugin dependency. |
+| `provides` | string[] | no (default `[]`) | Capability names this plugin provides (e.g. `directory`, `dns-authority`, `mail`; `kerberos` is enterprise-tier only — there is no lightweight Kerberos provider); each entry matches `^[a-z0-9-]+$` and entries are unique. Multiple plugins may provide the same capability — lightweight and enterprise tiers of one capability row. Declarative only: the DesiredState backend enum selects the active provider; `provides` makes that selection legible and validatable. |
 | `conflicts` | string[] | no (default `[]`) | Plugin ids this plugin cannot run alongside (e.g. `freeipa` conflicts with `directory-ldap`); each entry matches `^[a-z0-9-]+$`, entries are unique, and a plugin must not conflict with itself. Entries need not resolve in this catalog — the conflicting plugin may live in the monorepo or another repo. |
 | `systemdUnits` | string[] | no (default `[]`) | systemd unit names the daemon enables for this plugin. |
 | `privileges` | string[] | no (default `[]`) | Declared privileges. Declarative today, not enforced by any sandbox (see §7). |
 | `ldapIntegration` | object | no | See §8. `serviceAccountCn` is required when present; groups need `cn`, `gidNumber` 1000–65535, `role` admin/operator/readonly/vigil. |
-| `packages` | `{ debian, alpine, arch }` string arrays | no | Distro packages installed for this plugin, per OS family. |
+| `packages` | `{ debian, alpine, arch }` string arrays | no | Distro packages installed for this plugin, per OS family. An `alpine` list is package naming only — whether an Alpine appliance build currently ships is a monorepo flavour decision, not something this catalog asserts. |
 | `cliBinaries` | string[] | no | CLI binaries the plugin provides. Mapped to Go `RequiredBinaries` by the reader. |
 | `binaries` | array (see below) | no | Bundled binaries: downloaded, sha256-verified, extracted into the plugin's own directory, never installed into the system. Names must be unique. |
 | `binDirs` | string[] | no | Plugin-owned directories (relative to the per-plugin directory, no absolute paths, no `..`, no empty segments) added to PATH. |
@@ -89,6 +90,19 @@ Adding them here is a contract change: the monorepo TS
 (`DisallowUnknownFields` — it must accept the fields or every manifest
 carrying them fails to load), the generated manifest embedding, and
 the drift gate must all learn the fields in the same program step.
+That step landed for `provides`/`conflicts` in PR #1 (2026-12-13);
+the backend enums themselves live in the monorepo's DesiredState
+schema, not in this repo, so this contract does not name them.
+
+Current providers in this catalog: `dns-authority` provides
+`dns-authority`, `mail-gateway` provides `mail`; no plugin here
+declares `conflicts` yet. There is no `freeipa` or
+enterprise-mailbox plugin in this catalog: FreeIPA is designed for
+the enterprise (k3s super-mode) tier with its runtime still
+unverified, enterprise mail is a designed scaffold behind the
+`mail-gateway` edge filter (no mailboxes in the gateway), Kerberos
+exists only in that enterprise tier, and VOIP was dropped from the
+capability program. Do not document any of those as shipped.
 
 ### Bundled binaries (`binaries[]`)
 
@@ -206,6 +220,40 @@ A plugin's `compile/` directory in this repo holds its hook
 implementation (see `templates/plugin-template/compile/`). When the
 plugin moves (Batch 1), the composition root (`plugin-hooks.ts`)
 registers its hook from the submodule path instead of importing it.
+
+### DNS record declarations
+
+A plugin that owns DNS records declares them instead of writing zone
+files; the active DNS backend renders them. The shape, as merged in
+`plugins/dns-authority/compile/index.ts` (`DnsRecordDeclaration`)
+and `plugins/mail-gateway/compile/index.ts`
+(`MailRecordDeclaration`):
+
+```ts
+interface DnsRecordDeclaration {
+  zone?: string;     // inferred by suffix match when omitted
+  name: string;      // relative to the zone ('@' = apex) or an FQDN in it
+  type: string;      // A, AAAA, CNAME, MX, NS, PTR, SRV, TXT, CAA
+  value: string;
+  ttl?: number;      // clamped 60–86400 by the dns-authority compiler
+  owner?: string;    // declaring capability/plugin
+  priority?: number; // MX/SRV priority when not embedded in `value`
+}
+```
+
+Semantics the merged compiler enforces: declarations with no
+matching static zone are dropped with a warning; malformed names
+and values (including injection-shaped ones) are rejected with a
+warning naming the owner; when two owners declare the same
+name+type with different values, the first declaration wins and the
+conflict is warned, never silently overwritten (the ownership
+policy decision is still open); a CNAME cannot coexist with other
+records at the same name. Secrets never appear in a declaration —
+`mail-gateway` emits its DKIM TXT only when the daemon supplies the
+real public key, never a placeholder. Which backend renders the
+declarations (host BIND today, the enterprise identity DNS later)
+is the monorepo's backend-enum selection, not the declaring
+plugin's choice.
 
 ## 4. The daemon side
 
@@ -374,17 +422,18 @@ generated by `scripts/validate-catalog.mjs` (do not edit by hand) and
 is validated in CI. `catalog.schema.json` is the schema every
 `plugin.json` must satisfy.
 
-## 11. What Batch 1 does next
+## 11. What remains after Batch 1
 
-Batch 1 moves the "nft four" end to end, one PR per plugin, in this
-order: `reverse-proxy-waf`, `caching-proxy`, `netboot-pxe`,
-`mail-gateway`. Each move carries `plugin.json`, `README.md`,
-`config.schema.json`, `compile/` (moved from the monorepo), and
-`CHANGELOG.md`; the monorepo's `compile/nft/index.ts` drops the static
-import and calls the plugin through the hook registry; the TS/Go
-literals stay for that PR but gain a comment pointing at the canonical
-`plugin.json`, and the drift gate asserts they match. A fifth PR
-deletes the four literals from both files and switches the monorepo to
-reading `plugin.json` (submodule path) as canonical, with the drift
-gate removed. Deliberately not in Batch 1: deleting the literals early,
-any UI move, any versioning change, the npm model, runtime loading.
+Batch 1 moved the "nft four" end to end, one PR per plugin
+(`reverse-proxy-waf`, `caching-proxy`, `netboot-pxe`,
+`mail-gateway`); each move carried `plugin.json`, `README.md`,
+`config.schema.json`, `compile/`, and `CHANGELOG.md`. Whether the
+monorepo has since deleted its TS/Go literals and switched to
+reading `plugin.json` (submodule path) as canonical — the planned
+Batch 1 completion step — is a monorepo-side fact to verify there.
+The capability plugins record their own remaining monorepo halves
+in their changelogs (`dns-authority` 0.1.0, `mail-gateway` 1.1.0):
+DesiredState schema growth, daemon secret/binding supply, and
+console surfaces, with live daemon behaviour unverified until that
+wiring lands. Still deliberately out of scope here: any UI move,
+the npm model, and runtime loading.

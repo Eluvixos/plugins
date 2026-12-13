@@ -6,7 +6,7 @@
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { validateManifest } from './validate-catalog.mjs';
+import { validateManifest, KNOWN_MONOREPO_IDS } from './validate-catalog.mjs';
 
 function baseManifest(overrides = {}) {
   return {
@@ -190,5 +190,17 @@ describe('validateManifest', () => {
   it('rejects non-array conflicts', () => {
     const errors = validateManifest(baseManifest({ conflicts: 'directory-ldap' }), 'test');
     assert.ok(errors.some((e) => e.includes('conflicts must be an array of strings')));
+  });
+});
+
+describe('KNOWN_MONOREPO_IDS', () => {
+  it('allows the monorepo plugins decknexus depends on', () => {
+    assert.equal(KNOWN_MONOREPO_IDS.has('directory-ldap'), true);
+    assert.equal(KNOWN_MONOREPO_IDS.has('headscale'), true);
+  });
+
+  it('does not blanket-allow unresolved ids', () => {
+    assert.equal(KNOWN_MONOREPO_IDS.has('freeipa'), false);
+    assert.equal(KNOWN_MONOREPO_IDS.has('no-such-plugin'), false);
   });
 });

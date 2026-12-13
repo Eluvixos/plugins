@@ -9,10 +9,7 @@
         "squid"
       ],
       "defaultEnabled": false,
-      "dependencies": [
-        "directory-ldap",
-        "headscale"
-      ],
+      "dependencies": [],
       "description": "Forward and transparent HTTP/HTTPS caching proxy with ACL filtering powered by Squid.",
       "id": "caching-proxy",
       "menuEntry": {
@@ -241,10 +238,7 @@
         "in.tftpd"
       ],
       "defaultEnabled": false,
-      "dependencies": [
-        "directory-ldap",
-        "headscale"
-      ],
+      "dependencies": [],
       "description": "TFTP and HTTP network boot server for PXE/iPXE OS provisioning on LAN segments.",
       "id": "netboot-pxe",
       "menuEntry": {
@@ -287,10 +281,7 @@
         "nginx"
       ],
       "defaultEnabled": false,
-      "dependencies": [
-        "directory-ldap",
-        "headscale"
-      ],
+      "dependencies": [],
       "description": "High-performance Nginx reverse proxy with ModSecurity/NAXSI-style WAF and TLS termination.",
       "id": "reverse-proxy-waf",
       "menuEntry": {

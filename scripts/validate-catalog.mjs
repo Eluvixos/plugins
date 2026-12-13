@@ -17,9 +17,12 @@
  *    and a published catalog entry must be installable.
  *  - No plugin id may start with "core-" — core plugins stay in the
  *    monorepo and can never be provided by any repo in this catalog.
- *  - Every dependencies[] entry must resolve to an id in this catalog
- *    or to a monorepo core id (core-firewall, core-nas, core-k3s,
- *    core-virt, core-vigilante); anything else fails with the id named.
+ *  - Every dependencies[] entry must resolve to an id in this catalog,
+ *    to a monorepo core id (core-firewall, core-nas, core-k3s,
+ *    core-virt, core-vigilante), or to a known monorepo plugin id
+ *    (directory-ldap, headscale — non-core plugins that still live in
+ *    the monorepo, e.g. decknexus depends on both); anything else
+ *    fails with the id named.
  *  - Duplicate ids across the catalog fail.
  *  - provides[] entries are capability names (^[a-z0-9-]+$, unique);
  *    conflicts[] entries are plugin ids (same pattern, unique, never
@@ -62,6 +65,13 @@ const CORE_IDS = new Set([
   'core-virt',
   'core-vigilante',
 ]);
+
+// Non-core plugins that still live in the monorepo. A dependency on one
+// of these is allowed for the same reason as a core id: the plugin
+// exists, just not in this catalog (decknexus depends on both). Keep
+// this list to ids verified to exist monorepo-side; it is not a
+// general escape hatch for unresolved dependencies.
+export const KNOWN_MONOREPO_IDS = new Set(['directory-ldap', 'headscale']);
 
 // The exact field set the Go manifest reader accepts. Anything else is
 // rejected (DisallowUnknownFields), so a typo'd field fails loudly.
@@ -541,13 +551,14 @@ export async function validateCatalog({ check = false } = {}) {
     manifests.push(manifest);
   }
 
-  // Dependencies must resolve: to an id in this catalog, or to a
-  // monorepo core id. Anything else names a plugin that does not exist.
+  // Dependencies must resolve: to an id in this catalog, to a monorepo
+  // core id, or to a known monorepo plugin id. Anything else names a
+  // plugin that does not exist.
   for (const m of manifests) {
     if (!Array.isArray(m.dependencies)) continue;
     for (const dep of m.dependencies) {
-      if (!seenIds.has(dep) && !CORE_IDS.has(dep)) {
-        errors.push(`plugins/${m.id}/plugin.json: unknown dependency ${JSON.stringify(dep)} (not in this catalog and not a monorepo core id)`);
+      if (!seenIds.has(dep) && !CORE_IDS.has(dep) && !KNOWN_MONOREPO_IDS.has(dep)) {
+        errors.push(`plugins/${m.id}/plugin.json: unknown dependency ${JSON.stringify(dep)} (not in this catalog and not a known monorepo id)`);
       }
     }
   }

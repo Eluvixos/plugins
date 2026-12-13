@@ -33,9 +33,10 @@ The same bar as the monorepo:
 4. Run `node scripts/validate-catalog.mjs` — it validates every
    `plugin.json` and regenerates `catalog.json`. Commit the regenerated
    `catalog.json` with your change; CI fails if it is out of sync.
-5. Open a PR. One plugin per PR; Batch 1 moves the "nft four"
-   (`reverse-proxy-waf`, `caching-proxy`, `netboot-pxe`,
-   `mail-gateway`) in that order.
+5. Open a PR. One plugin per PR. If the plugin provides a two-tier
+   capability, set `provides`/`conflicts` in the manifest (see
+   `docs/plugin-contract.md`); do not add a hard dependency on a
+   capability provider — backend selection is monorepo-side.
 
 ## Changing the contract
 

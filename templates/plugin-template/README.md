@@ -12,6 +12,21 @@ packages (see `packages` in `plugin.json`), verifies any bundled
 binaries against their sha256 pins, enables its systemd units, and
 writes the config files its compiler produces.
 
+## Capability metadata
+
+`plugin.json` carries `provides` / `conflicts` (both `[]` in the
+template). Fill in `provides` only if this plugin is a provider of
+a two-tier capability (e.g. `dns-authority`, `mail`); the active
+provider is selected by the monorepo's DesiredState backend enums,
+so `provides` alone selects nothing. `conflicts` lists plugin ids
+this plugin cannot run alongside (they need not be in this
+catalog). Do not add a hard `dependencies` entry on a capability
+provider just because the plugin consumes that capability — the
+backend selection is monorepo-side. If the plugin owns DNS
+records, declare them (see "DNS record declarations" in
+`docs/plugin-contract.md`) instead of writing zone files, and
+never put a secret or placeholder key in a declaration.
+
 ## Configuration
 
 The plugin's DesiredState section is `<plugin-id>` (the section schema

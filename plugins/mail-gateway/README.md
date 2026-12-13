@@ -25,13 +25,23 @@ DesiredState config.
 
 The plugin is disabled by default (`defaultEnabled: false`).
 
+> Status: submission/DKIM/relay are merged in this repo (1.1.0);
+> the monorepo-side wiring (DesiredState schema growth, daemon
+> directory-binding/secret/DKIM-key supply, file writing, ACME cert
+> wiring, console surface) is recorded in `CHANGELOG.md` as still
+> required, and live Postfix/Dovecot/Rspamd behaviour is unverified
+> until then. There is no enterprise mailbox plugin in this
+> catalog yet — this gateway is the edge filter in front of that
+> designed tier, not a mailbox stack.
+
 ## Submission, SASL, and sender logins
 
 With `submissionEnabled` (587) and/or `smtpsEnabled` (465), users
 authenticate with their directory credentials: Dovecot runs auth-only
 (no IMAP/POP3 listeners, no mailboxes) and `auth_bind`s against the
-active directory backend — OpenLDAP in the lightweight tier, FreeIPA
-in the enterprise tier, one mechanism both ways. Submission requires
+active directory backend — OpenLDAP in the lightweight tier, and
+FreeIPA in the designed enterprise tier (not shipped or verified
+yet), one mechanism both ways. Submission requires
 TLS, and `senderLogins` declares which addresses each login may send
 as; anything else is rejected (`reject_sender_login_mismatch`), so an
 authenticated account cannot spoof another sender.
