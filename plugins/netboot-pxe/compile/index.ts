@@ -1,7 +1,16 @@
-import * as path from 'node:path';
 import type { NetbootPxeConfig } from '../../schemas/index.js';
 
 const ALLOWED_TFTP_ROOT_RE = /^\/(?:srv\/tftp|var\/lib\/axonwall\/tftp)(?:\/[a-zA-Z0-9._-]+)*$/;
+
+function normalizePosixRoot(raw: string): string {
+  const parts: string[] = [];
+  for (const seg of raw.split('/')) {
+    if (!seg || seg === '.') continue;
+    if (seg === '..') return '';
+    parts.push(seg);
+  }
+  return parts.length === 0 ? '' : `/${parts.join('/')}`;
+}
 
 export function compileNetbootPxe(config?: NetbootPxeConfig): string | null {
   if (!config || !config.enabled) return null;
@@ -9,10 +18,10 @@ export function compileNetbootPxe(config?: NetbootPxeConfig): string | null {
     ? config.tftpPort
     : 69;
   const rawRoot = (config.rootDir || '/srv/tftp').trim();
-  const normalizedRoot = path.posix.normalize(rawRoot).replace(/\/+$/, '') || '/srv/tftp';
+  const normalizedRoot = normalizePosixRoot(rawRoot);
   if (
+    !normalizedRoot ||
     rawRoot.includes('..') ||
-    rawRoot.split('/').includes('..') ||
     !ALLOWED_TFTP_ROOT_RE.test(normalizedRoot)
   ) {
     throw new Error(
