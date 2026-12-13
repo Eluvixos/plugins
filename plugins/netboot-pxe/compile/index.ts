@@ -1,13 +1,28 @@
+import * as path from 'node:path';
 import type { NetbootPxeConfig } from '../../schemas/index.js';
+
+const ALLOWED_TFTP_ROOT_RE = /^\/(?:srv\/tftp|var\/lib\/axonwall\/tftp)(?:\/[a-zA-Z0-9._-]+)*$/;
 
 export function compileNetbootPxe(config?: NetbootPxeConfig): string | null {
   if (!config || !config.enabled) return null;
-  const port = Number.isInteger(config.tftpPort) ? config.tftpPort : 69;
-  const rootDir = (config.rootDir || '/srv/tftp').replace(/[\r\n\x00"';]/g, '').trim() || '/srv/tftp';
+  const port = Number.isInteger(config.tftpPort) && config.tftpPort >= 1 && config.tftpPort <= 65535
+    ? config.tftpPort
+    : 69;
+  const rawRoot = (config.rootDir || '/srv/tftp').trim();
+  const normalizedRoot = path.posix.normalize(rawRoot).replace(/\/+$/, '') || '/srv/tftp';
+  if (
+    rawRoot.includes('..') ||
+    rawRoot.split('/').includes('..') ||
+    !ALLOWED_TFTP_ROOT_RE.test(normalizedRoot)
+  ) {
+    throw new Error(
+      `Invalid Netboot PXE rootDir '${config.rootDir}': must reside under /srv/tftp or /var/lib/axonwall/tftp without shell metacharacters or '..'`
+    );
+  }
   return [
     '# /etc/default/tftpd-hpa - Managed by Axonwall Netboot/PXE Plugin',
     'TFTP_USERNAME="tftp"',
-    `TFTP_DIRECTORY="${rootDir}"`,
+    `TFTP_DIRECTORY="${normalizedRoot}"`,
     `TFTP_ADDRESS="0.0.0.0:${port}"`,
     'TFTP_OPTIONS="--secure"',
   ].join('\n') + '\n';

@@ -95,7 +95,7 @@ export const decknexusHook: NftPluginHook = {
   },
   compileNftRules(state) {
     const cfg = state.decknexus;
-    if (!cfg?.enabled || cfg.exposeWanHttps === false) return EMPTY_NFT;
+    if (!cfg?.enabled || cfg.exposeWanHttps !== true) return EMPTY_NFT;
     return {
       sets: [],
       rules: ['tcp dport 443 accept comment "decknexus-portal-https"'],
@@ -106,15 +106,25 @@ export const decknexusHook: NftPluginHook = {
     if (!cfg?.enabled) return EMPTY_FILES;
 
     const domain = sanitizeDomain(cfg.domain);
+    const domainLabels = domain.split('.');
+    const parentDomain = domainLabels.length >= 3 ? domainLabels.slice(1).join('.') : domain;
     const listenPort =
       typeof cfg.listenPort === 'number' && cfg.listenPort >= 1024 && cfg.listenPort <= 65535
         ? Math.trunc(cfg.listenPort)
         : 3100;
-    const headscalePublicUrl = sanitizeUrl(cfg.headscalePublicUrl, `https://mesh.${domain.split('.').slice(1).join('.')}`);
+    const headscalePublicUrl = sanitizeUrl(cfg.headscalePublicUrl, `https://mesh.${parentDomain}`);
     const headscaleApiUrl = sanitizeUrl(cfg.headscaleApiUrl, 'http://127.0.0.1:8080');
     const tlsMode = cfg.tlsMode === 'origin-cert' ? 'origin-cert' : 'acme';
     const tlsCertPath = sanitizePath(cfg.tlsCertPath, '/etc/caddy/certs/decknexus-origin.crt');
     const tlsKeyPath = sanitizePath(cfg.tlsKeyPath, '/etc/caddy/certs/decknexus-origin.key');
+    const groupCreationPolicy =
+      cfg.groupCreationPolicy === 'admins' || cfg.groupCreationPolicy === 'delegated'
+        ? cfg.groupCreationPolicy
+        : 'disabled';
+    const rawMaxDevices = Number(cfg.maxDevicesPerUser);
+    const maxDevicesPerUser = Number.isFinite(rawMaxDevices)
+      ? Math.max(1, Math.min(500, Math.trunc(rawMaxDevices)))
+      : 10;
 
     const envContent = [
       '# Managed by Axonwall DeckNexus plugin — do not edit by hand.',
@@ -134,8 +144,8 @@ export const decknexusHook: NftPluginHook = {
       `DECKNEXUS_ALLOW_PASSWORD_CHANGE=${cfg.allowPasswordChange === true ? 'true' : 'false'}`,
       `DECKNEXUS_ALLOW_SSH_KEY_MANAGEMENT=${cfg.allowSshKeyManagement === true ? 'true' : 'false'}`,
       `DECKNEXUS_ALLOW_DEVICE_REGISTRATION=${cfg.allowDeviceRegistration === false ? 'false' : 'true'}`,
-      `DECKNEXUS_GROUP_CREATION_POLICY=${cfg.groupCreationPolicy || 'disabled'}`,
-      `DECKNEXUS_MAX_DEVICES_PER_USER=${cfg.maxDevicesPerUser ?? 10}`,
+      `DECKNEXUS_GROUP_CREATION_POLICY=${groupCreationPolicy}`,
+      `DECKNEXUS_MAX_DEVICES_PER_USER=${maxDevicesPerUser}`,
       'DECKNEXUS_GROUP_RULES_PATH=/var/lib/decknexus/group-rules.json',
       'DECKNEXUS_DEVICE_STATE_PATH=/var/lib/decknexus/device-quarantine.json',
       'DECKNEXUS_HEADSCALE_POLICY_PATH=/var/lib/decknexus/acl.hujson',
