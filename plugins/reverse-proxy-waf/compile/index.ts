@@ -1,7 +1,7 @@
 import type { ReverseProxyWafConfig } from '../../schemas/index.js';
 
 function sanitizeToken(val: string, fallback: string): string {
-  const cleaned = val.replace(/[^a-zA-Z0-9._:/-]/g, '').trim();
+  const cleaned = val.replace(/[^a-zA-Z0-9._:/[\]-]/g, '').trim();
   return cleaned || fallback;
 }
 
