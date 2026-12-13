@@ -24,6 +24,17 @@
  * is the copy of the section shape this compiler consumes.
  */
 
+/**
+ * Daemon-mediated record block markers for static zone files. Some
+ * record values only exist daemon-side at apply time (the DKIM
+ * public key is daemon-generated, so the compiler can never render
+ * the selector TXT); the compiler leaves this marker block and the
+ * monorepo daemon fills it from the mail-gateway managed config +
+ * persisted public TXT. Empty block = nothing mediated.
+ */
+export const MEDIATED_RECORDS_BEGIN = '; BEGIN axonwall mediated records (daemon-managed)';
+export const MEDIATED_RECORDS_END = '; END axonwall mediated records';
+
 export const DNS_AUTHORITY_DEFAULT_PORT = 5354;
 export const DNS_AUTHORITY_ZONE_DIR = '/var/lib/bind/axonwall/zones';
 export const DNS_AUTHORITY_DYNAMIC_DIR = '/var/lib/bind/axonwall/dynamic';
@@ -293,6 +304,7 @@ function renderZoneFile(
   serial: number,
   defaultTtl: number,
   soa: DnsAuthorityConfig['soa'],
+  mediated = false,
 ): string {
   const mname = soa?.mname && isHostname(soa.mname) ? `${normalizeZoneName(soa.mname)}.` : `ns1.${zone}.`;
   const rname = soa?.rname && isHostname(soa.rname) ? `${normalizeZoneName(soa.rname)}.` : `hostmaster.${zone}.`;
@@ -308,6 +320,9 @@ function renderZoneFile(
   for (const r of records) {
     lines.push(`${r.name} ${r.ttl} IN ${r.type} ${r.rendered}`);
   }
+  // Static zones only: dynamic/reverse seeds are journal-owned and
+  // must never carry daemon-rewritten content.
+  if (mediated) lines.push(MEDIATED_RECORDS_BEGIN, MEDIATED_RECORDS_END);
   return lines.join('\n') + '\n';
 }
 
@@ -452,7 +467,7 @@ export function compileDnsAuthority(
   for (const zone of staticZones) {
     const records = collectZoneRecords(zone, zoneRecords.get(zone) ?? [], defaultTtl, warnings);
     const path = `${DNS_AUTHORITY_ZONE_DIR}/db.${zone}`;
-    staticZoneFiles.push({ path, content: renderZoneFile(zone, records, serial, defaultTtl, config.soa) });
+    staticZoneFiles.push({ path, content: renderZoneFile(zone, records, serial, defaultTtl, config.soa, true) });
     conf.push(
       `zone "${zone}" {`,
       '\ttype primary;',

@@ -154,4 +154,13 @@ describe('compileMailRecordDeclarations', () => {
       expect.objectContaining({ name: 'axonwall._domainkey', type: 'TXT' }),
     );
   });
+
+  it('negative control: DKIM disabled declares no selector TXT', () => {
+    const off = compileMailRecordDeclarations(
+      { ...base, dkimEnabled: false },
+      { dkimPublicKey: 'A'.repeat(200) },
+    );
+    expect(off.declarations.some((d) => d.name.endsWith('_domainkey'))).toBe(false);
+    expect(off.warnings.some((w) => w.includes('DKIM'))).toBe(false);
+  });
 });

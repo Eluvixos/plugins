@@ -6,6 +6,14 @@ plugin's own integration, and what moved with it. The version in
 (independent per-plugin semver); upstream-app versions stay inside the
 manifest as today.
 
+## Unreleased
+
+- Static zone files carry a daemon-mediated records marker block
+  (`; BEGIN/END axonwall mediated records`): record values that only
+  exist daemon-side at apply time (the mail-gateway DKIM selector
+  TXT; the key is daemon-generated) are filled in by the monorepo
+  daemon. Journal-owned dynamic/reverse seeds never carry it.
+
 ## 0.1.0
 
 - Initial `dns-authority` plugin (capability program Phase 1, slices

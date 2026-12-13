@@ -448,7 +448,7 @@ export function compileMailRecordDeclarations(
         owner,
       });
     } else {
-      warnings.push('DKIM enabled but no valid DKIM public key was supplied by the daemon; DKIM TXT declaration not emitted');
+      warnings.push('DKIM enabled but no valid DKIM public key was supplied at compile time; DKIM TXT declaration not emitted (daemon mediates it into the dns-authority zone at apply time)');
     }
   }
   return { declarations, warnings };
