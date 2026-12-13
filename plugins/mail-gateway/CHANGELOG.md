@@ -6,6 +6,13 @@ plugin's own integration, and what moved with it. The version in
 (independent per-plugin semver); upstream-app versions stay inside the
 manifest as today.
 
+## Unreleased
+
+- DKIM TXT compile-time warning now names the daemon mediation path:
+  the selector TXT is mediated into the dns-authority static zone at
+  apply time (the public key is daemon-generated), instead of
+  reading as a manual publish step.
+
 ## 1.1.0
 
 - Capability program Phase 3 (slices 3.1-3.4, plugins-repo half).

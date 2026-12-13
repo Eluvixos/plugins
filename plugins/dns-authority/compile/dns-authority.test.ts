@@ -51,6 +51,12 @@ describe('compileDnsAuthority', () => {
     expect(zone?.content).toContain('router 3600 IN A 192.168.10.1');
     expect(zone?.content).toContain('@ 3600 IN MX 10 mail.home.arpa.');
     expect(zone?.content).toContain('_dmarc 3600 IN TXT "v=DMARC1; p=none"');
+    // Daemon-mediated records block (DKIM selector TXT): present and
+    // empty at compile time -- the public key is daemon-generated.
+    expect(zone?.content).toContain(
+      '; BEGIN axonwall mediated records (daemon-managed)\n; END axonwall mediated records\n',
+    );
+    expect(zone?.content).not.toContain('_domainkey');
     expect(compiled?.warnings).toEqual([]);
   });
 
@@ -68,6 +74,10 @@ describe('compileDnsAuthority', () => {
       '/var/lib/bind/axonwall/dynamic/db.10.168.192.in-addr.arpa',
     ]);
     expect(compiled?.staticZoneFiles.some((f) => f.path.includes('/dynamic/'))).toBe(false);
+    // Negative control: journal-owned seeds never carry the marker.
+    for (const seed of compiled?.seedZoneFiles ?? []) {
+      expect(seed.content).not.toContain('mediated records');
+    }
     expect(compiled?.namedConf).toContain('journal "/var/lib/bind/axonwall/dynamic/db.dhcp.home.arpa.jnl";');
     expect(compiled?.namedConf).toContain('update-policy { grant "axonwall-ddns" zonesub ANY; };');
   });
