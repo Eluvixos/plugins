@@ -309,7 +309,7 @@ function renderZoneFile(
   const mname = soa?.mname && isHostname(soa.mname) ? `${normalizeZoneName(soa.mname)}.` : `ns1.${zone}.`;
   const rname = soa?.rname && isHostname(soa.rname) ? `${normalizeZoneName(soa.rname)}.` : `hostmaster.${zone}.`;
   const lines = [
-    `; Zone ${zone} - managed by Axonwall dns-authority plugin. Do not edit.`,
+    `; Zone ${zone} - managed by EluvixOS dns-authority plugin. Do not edit.`,
     `$ORIGIN ${zone}.`,
     `$TTL ${defaultTtl}`,
     `@ IN SOA ${mname} ${rname} ( ${serial} ${soa?.refresh ?? 3600} ${soa?.retry ?? 600} ${soa?.expire ?? 604800} ${soa?.minimum ?? 300} )`,
@@ -435,7 +435,7 @@ export function compileDnsAuthority(
       : ['notify no;'];
 
   const conf: string[] = [
-    '// /etc/bind/named.conf - managed by Axonwall dns-authority plugin. Do not edit.',
+    '// /etc/bind/named.conf - managed by EluvixOS dns-authority plugin. Do not edit.',
     '// Authoritative-only: recursion is refused; Unbound is the client-facing resolver',
     `// and forwards internal zones to this side port (${port}).`,
     'options {',
@@ -485,8 +485,8 @@ export function compileDnsAuthority(
     seedZoneFiles.push({
       path,
       content: renderZoneFile(zone, [], 1, 300, config.soa).replace(
-        'managed by Axonwall dns-authority plugin. Do not edit.',
-        'seeded by Axonwall dns-authority plugin; BIND journal owns this zone. Do not edit or regenerate.',
+        'managed by EluvixOS dns-authority plugin. Do not edit.',
+        'seeded by EluvixOS dns-authority plugin; BIND journal owns this zone. Do not edit or regenerate.',
       ),
     });
     conf.push(

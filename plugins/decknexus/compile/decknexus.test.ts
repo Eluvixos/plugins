@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { DECKNEXUS_CADDY_PATH, DECKNEXUS_ENV_PATH, decknexusHook } from './index';
 
-describe('decknexus Axonwall plugin compiler', () => {
+describe('decknexus EluvixOS plugin compiler', () => {
   it('emits nothing when disabled', () => {
     expect(decknexusHook.compileFiles?.({ decknexus: { enabled: false } }).files).toEqual([]);
     expect(decknexusHook.compileNftRules?.({ decknexus: { enabled: false } }).rules).toEqual([]);
@@ -11,8 +11,8 @@ describe('decknexus Axonwall plugin compiler', () => {
     const out = decknexusHook.compileFiles?.({
       decknexus: {
         enabled: true,
-        domain: 'portal.axonwall.com',
-        headscalePublicUrl: 'https://mesh.axonwall.com',
+        domain: 'portal.eluvix.com',
+        headscalePublicUrl: 'https://mesh.eluvix.com',
         tlsMode: 'origin-cert',
       },
     });
@@ -25,7 +25,7 @@ describe('decknexus Axonwall plugin compiler', () => {
     expect(envFile?.content).toContain('DECKNEXUS_ALLOW_PASSWORD_CHANGE=false');
     expect(envFile?.content).toContain('DECKNEXUS_ALLOW_SSH_KEY_MANAGEMENT=false');
     expect(envFile?.content).toContain('DECKNEXUS_ADMIN_GROUPS=decknexus-admins,axonwall-admin,axonwall-admins,admins');
-    expect(caddyFile?.content).toContain('portal.axonwall.com {');
+    expect(caddyFile?.content).toContain('portal.eluvix.com {');
     expect(caddyFile?.content).toContain('tls /etc/caddy/certs/decknexus-origin.crt /etc/caddy/certs/decknexus-origin.key');
   });
 });

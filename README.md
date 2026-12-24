@@ -1,8 +1,8 @@
 # plugins
 
-Plugins for Axonwall.
+Plugins for EluvixOS.
 
-This repo holds Axonwall's plugins — one plugin per directory under
+This repo holds EluvixOS's plugins — one plugin per directory under
 `plugins/`, each containing everything that moves with it: its manifest
 (`plugin.json`), user docs, DesiredState config schema, DesiredState →
 config compiler (`compile/`), bespoke daemon logic (`daemon/`, only if
@@ -22,7 +22,7 @@ plugin's compiler produces. The full interface a plugin must satisfy
 is in [docs/plugin-contract.md](docs/plugin-contract.md).
 
 The contract was extracted in Batch 0 (monorepo PR
-[axonwall/axonwall #263](https://github.com/axonwall/axonwall/pull/263),
+[axonwall/axonwall #263](https://github.com/Eluvixos/eluvixos/pull/263),
 merged 2026-12-07): a source-agnostic nft hook registry replaces the
 static plugin-compiler imports, a Go manifest reader builds
 `PluginDefinition` values from `plugin.json`, and a CI drift gate
@@ -93,7 +93,7 @@ plugins/
 ## How the app consumes plugins
 
 Build-time, via a git submodule — the house pattern (the monorepo
-already pins `axonwall.com` the same way). The monorepo build reads
+already pins `eluvix.com` the same way). The monorepo build reads
 `plugins/<id>/plugin.json` (and TS `compile/` sources) from the
 submodule path. Nothing changes in the `.deb`/ISO at runtime: the
 daemon binary and UI bundle still contain the plugins compiled in;
@@ -106,7 +106,7 @@ manifest as today.
 
 ## Multi-source: custom plugin repos
 
-The contract is multi-source from the start. Axonwall can track
+The contract is multi-source from the start. EluvixOS can track
 additional plugin repos beyond this one (see the custom plugin repos
 design, `~/scratch/plugins-custom-repos-design.md` in the monorepo
 workspace, and `docs/plugin-contract.md` §9): every plugin carries a

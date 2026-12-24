@@ -220,7 +220,7 @@ export function compileMailGateway(
   }
 
   const lines = [
-    '# /etc/postfix/main.cf - Managed by Axonwall Mail Gateway Plugin',
+    '# /etc/postfix/main.cf - Managed by EluvixOS Mail Gateway Plugin',
     `myhostname = ${myhostname}`,
     `mydomain = ${mydomain}`,
     `mynetworks = ${mynetworks || '127.0.0.0/8'}`,
@@ -260,7 +260,7 @@ export function compileMailGateway(
     '  -o milter_macro_daemon_name=ORIGINATING',
   ];
   const masterLines = [
-    '# /etc/postfix/master.cf - Managed by Axonwall Mail Gateway Plugin',
+    '# /etc/postfix/master.cf - Managed by EluvixOS Mail Gateway Plugin',
     '# service type  private unpriv  chroot  wakeup  maxproc command + args',
     `${serviceName(smtpPort, 'smtp', 25)}      inet  n       -       y       -       -       smtpd`,
     ...(submissionActive && config.submissionEnabled
@@ -288,7 +288,7 @@ export function compileMailGateway(
   let senderLoginMaps: string | null = null;
   if (submissionActive && opts.binding) {
     dovecotConf = [
-      '# /etc/dovecot/dovecot.conf - Managed by Axonwall Mail Gateway Plugin',
+      '# /etc/dovecot/dovecot.conf - Managed by EluvixOS Mail Gateway Plugin',
       '# Auth-only Dovecot: SASL for Postfix submission, no mailboxes, no IMAP/POP3 listeners.',
       'protocols = imap',
       'service imap-login {',
@@ -319,7 +319,7 @@ export function compileMailGateway(
       '',
     ].join('\n');
     dovecotLdapConf = [
-      '# /etc/dovecot/dovecot-ldap.conf.ext - Managed by Axonwall Mail Gateway Plugin',
+      '# /etc/dovecot/dovecot-ldap.conf.ext - Managed by EluvixOS Mail Gateway Plugin',
       '# auth_bind against the active directory provider (OpenLDAP or FreeIPA,',
       '# one mechanism both tiers; values come from the daemon binding file).',
       `uris = ${opts.binding.uri}`,
@@ -332,7 +332,7 @@ export function compileMailGateway(
       '',
     ].join('\n');
 
-    const mapLines: string[] = ['# /etc/postfix/sender_login_maps - Managed by Axonwall Mail Gateway Plugin'];
+    const mapLines: string[] = ['# /etc/postfix/sender_login_maps - Managed by EluvixOS Mail Gateway Plugin'];
     for (const entry of config.senderLogins ?? []) {
       const login = sanitizeScalar(String(entry.login ?? ''), '');
       if (!login || /\s/.test(login)) {
@@ -358,7 +358,7 @@ export function compileMailGateway(
 
   const rspamdDkimConf = dkimActive
     ? [
-        '# /etc/rspamd/local.d/dkim_signing.conf - Managed by Axonwall Mail Gateway Plugin',
+        '# /etc/rspamd/local.d/dkim_signing.conf - Managed by EluvixOS Mail Gateway Plugin',
         'enabled = true;',
         'sign_authenticated = true;',
         'sign_local = true;',

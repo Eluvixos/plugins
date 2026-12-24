@@ -17,7 +17,7 @@ function baseManifest(overrides = {}) {
     defaultEnabled: false,
     dependencies: [],
     description: 'An example plugin.',
-    author: 'Axonwall Community',
+    author: 'EluvixOS Community',
     systemdUnits: [],
     privileges: [],
     packages: { debian: [], alpine: [], arch: [] },
@@ -39,7 +39,7 @@ describe('validateManifest', () => {
     const errors = validateManifest(baseManifest({
       source: {
         repo: 'axonwall/plugins',
-        url: 'https://github.com/axonwall/plugins',
+        url: 'https://github.com/Eluvixos/plugins',
         ref: '3c45442c6911547b52178b0f2b1dbef02466152575382e45a7c2a733e5dafedf',
         official: true,
         verification: {

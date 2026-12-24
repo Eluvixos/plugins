@@ -1,12 +1,12 @@
 {
-  "author": "DeckNexus / Axonwall Community",
+  "author": "DeckNexus / EluvixOS Community",
   "binDirs": [],
   "binaries": [],
   "category": "extension",
   "cliBinaries": [],
   "defaultEnabled": false,
   "dependencies": ["directory-ldap", "headscale"],
-  "description": "DeckNexus — Standalone Next.js self-service portal for Headscale (dependent on Headscale) with deep Axonwall OpenLDAP user/group integration, custom domain routing, and group-based firewall ACL sync.",
+  "description": "DeckNexus — Standalone Next.js self-service portal for Headscale (dependent on Headscale) with deep EluvixOS OpenLDAP user/group integration, custom domain routing, and group-based firewall ACL sync.",
   "env": {
     "DECKNEXUS_ENV_FILE": "/etc/axonwall/decknexus/decknexus.env"
   },

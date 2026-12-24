@@ -1,8 +1,8 @@
 # The plugin contract
 
 This is the interface a plugin must satisfy to live in this repo and be
-consumed by Axonwall. It is the contract Batch 0 extracted (monorepo PR
-[#263](https://github.com/axonwall/axonwall/pull/263), merged
+consumed by EluvixOS. It is the contract Batch 0 extracted (monorepo PR
+[#263](https://github.com/Eluvixos/eluvixos/pull/263), merged
 2026-12-07); Batch 1 moves plugins under it, one plugin per PR.
 
 Status: Batch 1 has moved the "nft four" (`reverse-proxy-waf`,
@@ -59,7 +59,7 @@ compiler and the console), so the reader accepts and ignores them.
 | `version` | string, non-empty | yes | Version of the plugin's own integration — independent per-plugin semver (MAJOR.MINOR.PATCH). Upstream-app versions stay inside the manifest as today (e.g. suricata-ids 7.0.8 tracks Suricata). Update tracking compares this field. |
 | `category` | `core_role` \| `extension` | no (default `extension`) | `core_role` is rejected in this catalog — core plugins stay in the monorepo. |
 | `description` | string | no (default `''`) | Short human-readable description. |
-| `author` | string | no (default `Axonwall Community`) | |
+| `author` | string | no (default `EluvixOS Community`) | |
 | `defaultEnabled` | boolean | no | Whether the plugin is enabled by default on a fresh appliance. |
 | `dependencies` | string[] | no (default `[]`) | Plugin ids this plugin depends on. Every entry must resolve to an id in this catalog, a monorepo core id (`core-firewall`, `core-nas`, `core-k3s`, `core-virt`, `core-vigilante`), or a known monorepo plugin id (`directory-ldap`, `headscale`); anything else fails validation with the id named. A capability consumer does not automatically depend on a provider plugin: `dns-authority` and `mail-gateway` declare `dependencies: []` — the active directory/DNS backend is selected monorepo-side (see below), not by a hard plugin dependency. |
 | `provides` | string[] | no (default `[]`) | Capability names this plugin provides (e.g. `directory`, `dns-authority`, `mail`; `kerberos` is enterprise-tier only — there is no lightweight Kerberos provider); each entry matches `^[a-z0-9-]+$` and entries are unique. Multiple plugins may provide the same capability — lightweight and enterprise tiers of one capability row. Declarative only: the DesiredState backend enum selects the active provider; `provides` makes that selection legible and validatable. |
@@ -138,7 +138,7 @@ Every manifest carries an optional `source` block:
 ```json
 {
   "repo": "axonwall/plugins",
-  "url": "https://github.com/axonwall/plugins",
+  "url": "https://github.com/Eluvixos/plugins",
   "ref": "<pinned commit SHA, 40 or 64 hex — never a branch>",
   "official": true,
   "verification": {

@@ -1,5 +1,5 @@
 {
-  "$id": "https://decknexus.axonwall.com/schemas/decknexus.config.schema.json",
+  "$id": "https://decknexus.eluvix.com/schemas/decknexus.config.schema.json",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "DeckNexus Portal config (DesiredState decknexus)",
   "description": "Configuration for the DeckNexus Headscale self-service & LDAP group access portal.",

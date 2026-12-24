@@ -29,7 +29,7 @@ export function compileNetbootPxe(config?: NetbootPxeConfig): string | null {
     );
   }
   return [
-    '# /etc/default/tftpd-hpa - Managed by Axonwall Netboot/PXE Plugin',
+    '# /etc/default/tftpd-hpa - Managed by EluvixOS Netboot/PXE Plugin',
     'TFTP_USERNAME="tftp"',
     `TFTP_DIRECTORY="${normalizedRoot}"`,
     `TFTP_ADDRESS="0.0.0.0:${port}"`,

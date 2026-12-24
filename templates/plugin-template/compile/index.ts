@@ -17,18 +17,18 @@
  * HAProxy config); they do not assume a single manifest root or repo.
  *
  * Types: when this plugin is consumed by the monorepo, import the real
- * types from @axonwall/lib and delete the local structural stand-ins
+ * types from @eluvixos/lib and delete the local structural stand-ins
  * below:
  *   import type {
  *     NftPluginHook, NftRulesContribution, NftHookFiles, NftHookContext,
  *     DesiredState,
- *   } from '@axonwall/lib';
+ *   } from '@eluvixos/lib';
  * The monorepo's NftPluginHook type is the authority — this file must
  * satisfy it. The local stand-ins exist only so the template reads
- * without a dependency on @axonwall/lib in this repo.
+ * without a dependency on @eluvixos/lib in this repo.
  */
 
-// --- Local structural stand-ins (delete when consuming via @axonwall/lib) ---
+// --- Local structural stand-ins (delete when consuming via @eluvixos/lib) ---
 type DesiredState = Record<string, unknown> & {
   // The plugin's own config section. Until config schemas are federated,
   // the section lives in the monorepo's DesiredStateSchema under this key.

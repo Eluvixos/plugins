@@ -20,7 +20,7 @@ export function resolveWafSslCertStem(raw?: string): string {
 
 export function compileReverseProxyWaf(config?: ReverseProxyWafConfig): string | null {
   if (!config || !config.enabled) return null;
-  const lines = ['# /etc/nginx/conf.d/axonwall-waf.conf - Managed by Axonwall Reverse Proxy & WAF Plugin'];
+  const lines = ['# /etc/nginx/conf.d/axonwall-waf.conf - Managed by EluvixOS Reverse Proxy & WAF Plugin'];
   for (const up of config.upstreams ?? []) {
     const serverName = sanitizeToken(up.serverName, 'localhost');
     const upstreamUrl = sanitizeToken(up.upstreamUrl, 'http://127.0.0.1:8080');

@@ -1,5 +1,5 @@
 /**
- * DeckNexus Axonwall plugin compiler hook.
+ * DeckNexus EluvixOS plugin compiler hook.
  *
  * Emits:
  * 1. /etc/axonwall/decknexus/decknexus.env (0600) with fail-closed security defaults
@@ -127,7 +127,7 @@ export const decknexusHook: NftPluginHook = {
       : 10;
 
     const envContent = [
-      '# Managed by Axonwall DeckNexus plugin — do not edit by hand.',
+      '# Managed by EluvixOS DeckNexus plugin — do not edit by hand.',
       `PORT=${listenPort}`,
       'HOSTNAME=127.0.0.1',
       `DECKNEXUS_PUBLIC_URL=https://${domain}`,
@@ -154,7 +154,7 @@ export const decknexusHook: NftPluginHook = {
 
     const tlsLine = tlsMode === 'origin-cert' ? `\ttls ${tlsCertPath} ${tlsKeyPath}` : '';
     const caddyLines = [
-      '# Managed by Axonwall DeckNexus plugin',
+      '# Managed by EluvixOS DeckNexus plugin',
       `${domain} {`,
       ...(tlsLine ? [tlsLine] : []),
       `\treverse_proxy 127.0.0.1:${listenPort}`,
