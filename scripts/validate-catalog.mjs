@@ -135,11 +135,15 @@ function checkUnknownFields(obj, allowed, where, errors) {
   }
 }
 
-function isValidHttpUrl(val) {
-  if (typeof val !== 'string' || !val || /\s/.test(val)) return false;
+const SYSTEMD_UNIT_RE = /^[A-Za-z0-9_][A-Za-z0-9@_-]*(\.[A-Za-z0-9@_-]+)*$/;
+const MENU_PATH_RE = /^\/(?!\/)[A-Za-z0-9/_-]*$/;
+
+function isValidHttpsUrl(val) {
+  if (typeof val !== 'string' || !val || /\s/.test(val) || val.includes('\\')) return false;
+  if (/^https:\/\/[^/?#]*@/i.test(val)) return false;
   try {
     const parsed = new URL(val);
-    return (parsed.protocol === 'http:' || parsed.protocol === 'https:') && parsed.hostname.length > 0;
+    return parsed.protocol === 'https:' && parsed.hostname.length > 0 && !parsed.username && !parsed.password;
   } catch {
     return false;
   }
@@ -153,7 +157,7 @@ function isValidRelativeArchivePath(val) {
 
 function isValidBinDir(val) {
   if (typeof val !== 'string' || !val || val.startsWith('/') || val.includes('\\')) return false;
-  return !val.split('/').some((seg) => seg === '' || seg === '..');
+  return !val.split('/').some((seg) => seg === '' || seg === '.' || seg === '..');
 }
 
 function validateOses(oses, where, errors) {
@@ -194,7 +198,7 @@ function validateBundledBinary(entry, where, errors) {
     if (typeof entry.name !== 'string' || !BINARY_NAME_RE.test(entry.name) || entry.name === '.' || entry.name === '..') {
       fail(errors, `${where}: name must be a plain file name`);
     }
-    if (!isValidHttpUrl(entry.url)) fail(errors, `${where}: url must be an http(s) URL`);
+    if (!isValidHttpsUrl(entry.url)) fail(errors, `${where}: url must be an https URL without embedded credentials`);
     validateSha256(entry.sha256, `${where}.sha256`, errors);
     if (entry.format !== undefined && !['tar', 'tar.gz', 'tgz', 'zip'].includes(entry.format)) {
       fail(errors, `${where}: format must be tar, tar.gz, tgz, or zip`);
@@ -221,7 +225,7 @@ function validateBundledBinary(entry, where, errors) {
     if (typeof entry.name !== 'string' || !BINARY_NAME_RE.test(entry.name) || entry.name === '.' || entry.name === '..') {
       fail(errors, `${where}: name must be a plain file name`);
     }
-    if (!isValidHttpUrl(entry.url)) fail(errors, `${where}: url must be an http(s) URL`);
+    if (!isValidHttpsUrl(entry.url)) fail(errors, `${where}: url must be an https URL without embedded credentials`);
     validateSha256(entry.sha256, `${where}.sha256`, errors);
     validateOses(entry.oses, where, errors);
   } else if (kind === 'distroPackage') {
@@ -273,7 +277,7 @@ function validateSource(source, where, errors) {
   if (typeof source.repo !== 'string' || source.repo.length === 0) {
     fail(errors, `${where}: source.repo must be a non-empty string`);
   }
-  if (source.url !== undefined && !isValidHttpUrl(source.url)) {
+  if (source.url !== undefined && !isValidHttpsUrl(source.url)) {
     fail(errors, `${where}: source.url must be an http(s) URL`);
   }
   if (source.ref !== undefined && (typeof source.ref !== 'string' || !PIN_RE.test(source.ref))) {
@@ -395,8 +399,14 @@ export function validateManifest(manifest, where) {
   if (manifest.author !== undefined && typeof manifest.author !== 'string') {
     fail(errors, `${where}: author must be a string`);
   }
-  if (manifest.systemdUnits !== undefined && !isStringArray(manifest.systemdUnits)) {
-    fail(errors, `${where}: systemdUnits must be an array of strings`);
+  if (manifest.systemdUnits !== undefined) {
+    if (!isStringArray(manifest.systemdUnits)) {
+      fail(errors, `${where}: systemdUnits must be an array of strings`);
+    } else {
+      manifest.systemdUnits.forEach((u, i) => {
+        if (!SYSTEMD_UNIT_RE.test(u)) fail(errors, `${where}: systemdUnits[${i}] (${JSON.stringify(u)}) is not a valid systemd unit name`);
+      });
+    }
   }
   if (manifest.privileges !== undefined && !isStringArray(manifest.privileges)) {
     fail(errors, `${where}: privileges must be an array of strings`);
@@ -417,8 +427,16 @@ export function validateManifest(manifest, where) {
       }
     }
   }
-  if (manifest.cliBinaries !== undefined && !isStringArray(manifest.cliBinaries)) {
-    fail(errors, `${where}: cliBinaries must be an array of strings`);
+  if (manifest.cliBinaries !== undefined) {
+    if (!isStringArray(manifest.cliBinaries)) {
+      fail(errors, `${where}: cliBinaries must be an array of strings`);
+    } else {
+      manifest.cliBinaries.forEach((b, i) => {
+        if (!BINARY_NAME_RE.test(b) || b === '.' || b === '..') {
+          fail(errors, `${where}: cliBinaries[${i}] (${JSON.stringify(b)}) must be a plain binary name`);
+        }
+      });
+    }
   }
   if (manifest.binaries !== undefined) {
     if (!Array.isArray(manifest.binaries)) {
@@ -440,7 +458,7 @@ export function validateManifest(manifest, where) {
     } else {
       manifest.binDirs.forEach((d, i) => {
         if (!isValidBinDir(d)) {
-          fail(errors, `${where}: binDirs[${i}] must be a relative path with no ".." and no absolute paths`);
+          fail(errors, `${where}: binDirs[${i}] must be a relative path with no ".", ".." and no absolute paths`);
         }
       });
     }
@@ -482,7 +500,9 @@ export function validateManifest(manifest, where) {
     } else {
       checkUnknownFields(m, new Set(['title', 'path', 'icon']), `${where}.menuEntry`, errors);
       if (typeof m.title !== 'string') fail(errors, `${where}: menuEntry.title must be a string`);
-      if (typeof m.path !== 'string') fail(errors, `${where}: menuEntry.path must be a string`);
+      if (typeof m.path !== 'string' || !MENU_PATH_RE.test(m.path)) {
+        fail(errors, `${where}: menuEntry.path must be a clean absolute route path`);
+      }
       if (m.icon !== undefined && typeof m.icon !== 'string') {
         fail(errors, `${where}: menuEntry.icon must be a string`);
       }
