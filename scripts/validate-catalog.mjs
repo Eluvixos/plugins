@@ -55,7 +55,7 @@ const PLUGINS_DIR = path.join(REPO_ROOT, 'plugins');
 const TEMPLATE_MANIFEST = path.join(REPO_ROOT, 'templates', 'plugin-template', 'plugin.json');
 const CATALOG_PATH = path.join(REPO_ROOT, 'catalog.json');
 
-// Monorepo core roles (stay in axonwall/axonwall; never in this catalog).
+// Monorepo core roles (stay in Eluvixos/eluvixos; never in this catalog).
 // A dependency on one of these is allowed — the core plugin exists, just
 // not in this repo. See docs/plugin-contract.md.
 const CORE_IDS = new Set([

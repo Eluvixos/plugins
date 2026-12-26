@@ -22,7 +22,7 @@ plugin's compiler produces. The full interface a plugin must satisfy
 is in [docs/plugin-contract.md](docs/plugin-contract.md).
 
 The contract was extracted in Batch 0 (monorepo PR
-[axonwall/axonwall #263](https://github.com/Eluvixos/eluvixos/pull/263),
+[Eluvixos/eluvixos #263](https://github.com/Eluvixos/eluvixos/pull/263),
 merged 2026-12-07): a source-agnostic nft hook registry replaces the
 static plugin-compiler imports, a Go manifest reader builds
 `PluginDefinition` values from `plugin.json`, and a CI drift gate
@@ -121,12 +121,12 @@ zero edits to the tooling.
 ## Building your own plugin repo
 
 Want to write plugins without forking this repo? Start from the worked
-example: [axonwall/example_plugins](https://github.com/axonwall/example_plugins)
+example: [Eluvixos/example_plugins](https://github.com/Eluvixos/example_plugins)
 — a complete custom plugin repo with one real demo plugin
 (`example-hello`), its catalog, schema, validator, and CI.
 
-- [Authoring guide](https://github.com/axonwall/example_plugins/blob/main/docs/adding-a-custom-plugin-repo.md) — how to structure a custom plugin repo, the manifest fields, signing and trust, validation, update tracking, and offline.
-- [SPEC.md](https://github.com/axonwall/example_plugins/blob/main/SPEC.md) — the normative specification of the custom plugin repo format.
+- [Authoring guide](https://github.com/Eluvixos/example_plugins/blob/main/docs/adding-a-custom-plugin-repo.md) — how to structure a custom plugin repo, the manifest fields, signing and trust, validation, update tracking, and offline.
+- [SPEC.md](https://github.com/Eluvixos/example_plugins/blob/main/SPEC.md) — the normative specification of the custom plugin repo format.
 - [docs/plugin-contract.md](docs/plugin-contract.md) — the plugin interface contract this repo's plugins satisfy.
 
 Note: the appliance-side registration facility (DesiredState
