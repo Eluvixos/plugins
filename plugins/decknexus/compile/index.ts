@@ -2,8 +2,8 @@
  * DeckNexus EluvixOS plugin compiler hook.
  *
  * Emits:
- * 1. /etc/axonwall/decknexus/decknexus.env (0600) with fail-closed security defaults
- * 2. /etc/axonwall/caddy.d/decknexus.caddy (0644) supporting custom portal.<domain>
+ * 1. /etc/eluvixos/decknexus/decknexus.env (0600) with fail-closed security defaults
+ * 2. /etc/eluvixos/caddy.d/decknexus.caddy (0644) supporting custom portal.<domain>
  *    with either automatic ACME TLS or Cloudflare Origin CA cert termination
  * 3. Optional WAN TCP/443 nftables allow rule when exposeWanHttps is true
  */
@@ -63,8 +63,8 @@ interface NftPluginHook {
 const EMPTY_NFT: NftRulesContribution = { sets: [], rules: [] };
 const EMPTY_FILES: NftHookFiles = { files: [] };
 
-export const DECKNEXUS_ENV_PATH = '/etc/axonwall/decknexus/decknexus.env';
-export const DECKNEXUS_CADDY_PATH = '/etc/axonwall/caddy.d/decknexus.caddy';
+export const DECKNEXUS_ENV_PATH = '/etc/eluvixos/decknexus/decknexus.env';
+export const DECKNEXUS_CADDY_PATH = '/etc/eluvixos/caddy.d/decknexus.caddy';
 
 const DOMAIN_RE = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/i;
 
@@ -133,12 +133,12 @@ export const decknexusHook: NftPluginHook = {
       `DECKNEXUS_PUBLIC_URL=https://${domain}`,
       `DECKNEXUS_HEADSCALE_PUBLIC_URL=${headscalePublicUrl}`,
       `DECKNEXUS_HEADSCALE_API_URL=${headscaleApiUrl}`,
-      'DECKNEXUS_HEADSCALE_API_KEY_FILE=/etc/axonwall/decknexus/headscale-api.key',
+      'DECKNEXUS_HEADSCALE_API_KEY_FILE=/etc/eluvixos/decknexus/headscale-api.key',
       'DECKNEXUS_AUTH_MODE=ldap',
       'DECKNEXUS_LDAP_URL=ldap://127.0.0.1:389',
-      'DECKNEXUS_LDAP_BIND_PASSWORD_FILE=/etc/axonwall/decknexus/ldap-bind.secret',
+      'DECKNEXUS_LDAP_BIND_PASSWORD_FILE=/etc/eluvixos/decknexus/ldap-bind.secret',
       'DECKNEXUS_ADMIN_GROUPS=decknexus-admins,axonwall-admin,axonwall-admins,admins',
-      'DECKNEXUS_SESSION_SECRET_FILE=/etc/axonwall/decknexus/session.secret',
+      'DECKNEXUS_SESSION_SECRET_FILE=/etc/eluvixos/decknexus/session.secret',
       `DECKNEXUS_ALLOW_SIGNUP=${cfg.allowSignup === true ? 'true' : 'false'}`,
       `DECKNEXUS_ALLOW_PASSWORD_RESET=${cfg.allowPasswordReset === true ? 'true' : 'false'}`,
       `DECKNEXUS_ALLOW_PASSWORD_CHANGE=${cfg.allowPasswordChange === true ? 'true' : 'false'}`,
