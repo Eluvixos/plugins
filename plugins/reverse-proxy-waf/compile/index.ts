@@ -30,8 +30,8 @@ export function compileReverseProxyWaf(config?: ReverseProxyWafConfig): string |
     lines.push(`    listen ${port}${up.ssl ? ' ssl' : ''};`);
     lines.push(`    server_name ${serverName};`);
     if (up.ssl) {
-      lines.push(`    ssl_certificate /etc/axonwall/certs/${certStem}.pem;`);
-      lines.push(`    ssl_certificate_key /etc/axonwall/certs/${certStem}.pem;`);
+      lines.push(`    ssl_certificate /etc/eluvixos/certs/${certStem}.pem;`);
+      lines.push(`    ssl_certificate_key /etc/eluvixos/certs/${certStem}.pem;`);
     }
     if (up.wafEnabled) {
       lines.push('    # WAF filtering enabled');
