@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "generatedAt": "2026-12-28T06:38:35.929Z",
+  "mode": "code",
+  "specCommitSha": null,
+  "files": {
+    "SPEC.md": {
+      "sha256": "91854783ce02c1e6dd7bc68bd9f85c16d05e88473b6507e92a213bb2aad21d1b",
+      "bytes": 5343
+    }
+  },
+  "symlinks": {
+    "SPEC.md": "spec/SPEC.md"
+  }
+}
