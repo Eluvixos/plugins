@@ -298,7 +298,7 @@
         ]
       },
       "privileges": [
-        "virt.guest-agent"
+        "virt.admin"
       ],
       "provides": [],
       "source": {
