@@ -278,6 +278,44 @@
       "author": "EluvixOS Core",
       "category": "extension",
       "cliBinaries": [
+        "qemu-ga"
+      ],
+      "conflicts": [],
+      "defaultEnabled": false,
+      "dependencies": [],
+      "description": "QEMU Guest Agent (qemu-ga) daemon enabling clean hypervisor shutdown, filesystem freeze/thaw snapshots, and IP/host telemetry reporting on Proxmox VE, KVM/QEMU, and libvirt virtual machines.",
+      "id": "qemu-guest-agent",
+      "name": "QEMU Guest Agent",
+      "packages": {
+        "alpine": [
+          "qemu-guest-agent"
+        ],
+        "arch": [
+          "qemu-guest-agent"
+        ],
+        "debian": [
+          "qemu-guest-agent"
+        ]
+      },
+      "privileges": [
+        "virt.guest-agent"
+      ],
+      "provides": [],
+      "source": {
+        "official": true,
+        "repo": "axonwall/plugins",
+        "url": "https://github.com/Eluvixos/plugins",
+        "verification": {}
+      },
+      "systemdUnits": [
+        "qemu-guest-agent"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "author": "EluvixOS Core",
+      "category": "extension",
+      "cliBinaries": [
         "nginx"
       ],
       "defaultEnabled": false,

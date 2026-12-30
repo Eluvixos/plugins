@@ -46,6 +46,7 @@ manifests in `plugins/*/plugin.json` (the validator regenerates
 | `dns-authority` | 0.1.0 | `dns-authority` | — |
 | `mail-gateway` | 1.1.0 | `mail` | — |
 | `netboot-pxe` | 1.0.0 | — | — |
+| `qemu-guest-agent` | 1.0.0 | — | — |
 | `reverse-proxy-waf` | 1.0.0 | — | — |
 
 Capability boundaries, so the catalog is not over-read: there is no
