@@ -283,7 +283,7 @@
       "conflicts": [],
       "defaultEnabled": false,
       "dependencies": [],
-      "description": "QEMU Guest Agent (qemu-ga) daemon enabling clean hypervisor shutdown, filesystem freeze/thaw snapshots, and IP/host telemetry reporting on Proxmox VE, KVM/QEMU, and libvirt virtual machines.",
+      "description": "QEMU Guest Agent (qemu-ga on full hosts; built-in pure-Go Zero-Shell QGA inside Edge UKI PID 1) enabling clean hypervisor shutdown, filesystem freeze/thaw snapshots, and IP/host telemetry reporting on Proxmox VE, KVM/QEMU, and libvirt virtual machines.",
       "id": "qemu-guest-agent",
       "name": "QEMU Guest Agent",
       "packages": {
@@ -310,7 +310,7 @@
       "systemdUnits": [
         "qemu-guest-agent"
       ],
-      "version": "1.0.0"
+      "version": "1.1.0"
     },
     {
       "author": "EluvixOS Core",
